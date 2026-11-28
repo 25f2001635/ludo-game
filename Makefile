@@ -1,24 +1,26 @@
 CXX      = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Iinclude
-SRC      = $(wildcard src/*.cpp)
-HDR      = $(wildcard include/*.hpp)
 
-# main program
-ludo: $(SRC) $(HDR)
-	$(CXX) $(CXXFLAGS) $(SRC) -o ludo
+# everything except the two main() files
+CORE_SRC = $(filter-out src/main.cpp, $(wildcard src/*.cpp))
+UI_SRC   = $(wildcard src/ui/*.cpp)
+HDR      = $(wildcard include/*.hpp) $(wildcard include/ui/*.hpp)
+SFML     = -lsfml-graphics -lsfml-window -lsfml-system
 
-# tests
-test_rules: tests/test_rules.cpp src/rules.cpp src/token.cpp src/position.cpp $(HDR)
-	$(CXX) $(CXXFLAGS) tests/test_rules.cpp src/rules.cpp src/token.cpp src/position.cpp -o test_rules
+# console game (no SFML needed)
+ludo: $(CORE_SRC) src/main.cpp $(HDR)
+	$(CXX) $(CXXFLAGS) $(CORE_SRC) src/main.cpp -o ludo
 
-test_board: tests/test_board.cpp src/board.cpp src/player.cpp src/token.cpp src/position.cpp src/rules.cpp $(HDR)
-	$(CXX) $(CXXFLAGS) tests/test_board.cpp src/board.cpp src/player.cpp src/token.cpp src/position.cpp src/rules.cpp -o test_board
+# graphical game (needs SFML; src/ui/main_gui.cpp holds its main())
+ludo_gui: $(CORE_SRC) $(UI_SRC) $(HDR)
+	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(UI_SRC) -o ludo_gui $(SFML)
 
-test: test_rules test_board
-	./test_rules
-	./test_board
+# any tests/test_NAME.cpp: make test_NAME (builds and runs it)
+test_%: tests/test_%.cpp $(CORE_SRC) $(HDR)
+	$(CXX) $(CXXFLAGS) $< $(CORE_SRC) -o $@
+	./$@
 
 clean:
-	rm -f ludo ludo.exe test_rules test_rules.exe test_board test_board.exe out.txt out4.txt
+	rm -f ludo ludo.exe ludo_gui ludo_gui.exe test_* out.txt out4.txt
 
-.PHONY: test clean
+.PHONY: clean

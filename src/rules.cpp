@@ -1,16 +1,18 @@
 #include "rules.hpp"
 #include "token.hpp"
+#include "ruleset.hpp"
 
 bool isValidRoll(int dice) {
     return dice >= 1 && dice <= 6;
 }
 
+// CONCEPT: these free functions now delegate to the active RuleSet (polymorphism)
 bool canLeaveHome(int dice) {
-    return dice == 6;
+    return RuleSet::active().canLeaveHome(dice);
 }
 
 bool grantsExtraTurn(int dice) {
-    return dice == 6;
+    return RuleSet::active().grantsExtraTurn(dice);
 }
 
 bool tokenCanMove(const Token& token, int dice) {
@@ -18,9 +20,9 @@ bool tokenCanMove(const Token& token, int dice) {
         case TokenState::HOME:
             return canLeaveHome(dice);
         case TokenState::ACTIVE:
-            return token.getSteps() + dice <= FINISH_STEP;   
+            return token.getSteps() + dice <= FINISH_STEP;
         default:
-            return false;                                
+            return false;
     }
 }
 
