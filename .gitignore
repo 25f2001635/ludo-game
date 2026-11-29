@@ -57,3 +57,10 @@ Testing/
 *.exe
 out.txt
 out4.txt
+
+# End-sem additions
+ludo_gui
+ludo_gui.exe
+/test_*
+scores.txt
+ludo_save.txt
