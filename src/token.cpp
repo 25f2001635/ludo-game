@@ -1,5 +1,6 @@
 #include "token.hpp"
 #include "exceptions.hpp"
+#include "types.hpp"
 int Token::totalMoves = 0;
 
 Token::Token()
@@ -34,23 +35,24 @@ Token& Token::move(int steps, bool extraTurn) {
         throw InvalidMoveException("step count cannot be negative");
     }
 
-    if (steps > 57 - stepsTaken) {
+    if (steps > FINISH_STEP - stepsTaken) {
         throw InvalidMoveException("move exceeds the finish");
     }
     const int newStepsTaken = stepsTaken + steps;
 
-    if (newStepsTaken <= 51) {
-        pos = pos + steps;
+    if (newStepsTaken <= LAST_TRACK_STEP) {
+        pos = pos + steps;                                   // still on the main track
+    } else if (newStepsTaken == FINISH_STEP) {
+        pos = Position(HOME_COLUMN_LENGTH - 1, true);        // final home slot (5)
     } else {
-        pos = Position(newStepsTaken - 51, true);
+        pos = Position(newStepsTaken - LAST_TRACK_STEP - 1, true);   // home column 0..4
     }
 
     stepsTaken = newStepsTaken;
     ++totalMoves;
-    if (stepsTaken == 57) {
+    if (stepsTaken == FINISH_STEP) {
         state = TokenState::FINISHED;
     }
-
     return *this;
 }
 
@@ -88,6 +90,10 @@ int Token::getId() const {
 
 int Token::getColour() const {
     return colour;
+}
+
+bool Token::isInHomeColumn() const {
+    return pos.isInHomeColumn();
 }
 
 int Token::getTotalMoves() {

@@ -1,6 +1,7 @@
 #include "board.hpp"
 #include "token.hpp"
 #include "player.hpp"
+#include "exceptions.hpp"
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -9,9 +10,7 @@ using namespace std;
 
 Board::Board() {
     // 1. nothing is safe at first
-    for (int i = 0; i < TRACK_LENGTH; i++) {
-        safeCell[i] = false;
-    }
+    safeCells.clear();
 
     // 2. start cell of each colour
     startCells[RED] = 0;
@@ -31,9 +30,12 @@ Board::~Board() {
 }
 
 Board& Board::markSafe(int cell) {
-    if (cell >= 0 && cell < TRACK_LENGTH) {
-        this->safeCell[cell] = true;
+    // CONCEPT: exception handling - bad cell number is an error, not silently ignored
+    if (cell < 0 || cell >= TRACK_LENGTH) {
+        throw InvalidInputException("cell " + to_string(cell) + " is outside 0.." +
+                                    to_string(TRACK_LENGTH - 1));
     }
+    this->safeCells.insert(cell);
     return *this;
 }
 
@@ -41,7 +43,7 @@ bool Board::isSafe(int cell) const {
     if (cell < 0 || cell >= TRACK_LENGTH) {
         return false;
     }
-    return safeCell[cell];
+    return safeCells.count(cell) > 0;
 }
 
 int Board::getStartCell(int colour) const {
@@ -130,7 +132,7 @@ void Board::display(const Player players[], int numPlayers) const {
 
 ostream& operator<<(ostream& out, const Board& board) {
     out << "Board safe cells:";
-    for (int i = 0; i < TRACK_LENGTH; i++)
-        if (board.safeCell[i]) out << " " << i;
+    for (int cell : board.safeCells)      // a set is already sorted
+        out << " " << cell;
     return out;
 }

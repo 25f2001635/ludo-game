@@ -33,6 +33,7 @@ public:
     int getSteps() const;
     int getId() const;
     int getColour() const;
+    bool isInHomeColumn() const;
     static int getTotalMoves();
     static void resetTotalMoves();
     bool operator==(const Token& other) const;

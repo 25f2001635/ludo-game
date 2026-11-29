@@ -55,7 +55,7 @@ int main() {
     token.move(1);
     std::ostringstream printedToken;
     printedToken << token;
-    check(printedToken.str().find("Home column: 1") != std::string::npos,
+    check(printedToken.str().find("Home column: 0") != std::string::npos,
           "token enters the home column after the main track");
     check(Token::getTotalMoves() == 2, "static move counter counts successful moves");
     check(throws<InvalidMoveException>([&token]() { token.leaveHome(); }),
@@ -70,6 +70,8 @@ int main() {
     Token finishingToken(2, 1);
     finishingToken.leaveHome();
     finishingToken.move(56);
+    check(finishingToken.isInHomeColumn() && finishingToken.getCell() == 4,
+          "home column slot 4 after 56 steps");
     check(throws<InvalidMoveException>([&finishingToken]() {
               finishingToken.move(2);
           }),
@@ -80,6 +82,8 @@ int main() {
     finishingToken.move(1);
     check(finishingToken.getState() == TokenState::FINISHED,
           "a token finishes at the exact final step");
+    check(finishingToken.isInHomeColumn() && finishingToken.getCell() == 5,
+          "finished token sits in the final home slot 5");
 
     return failures == 0 ? 0 : 1;
 }

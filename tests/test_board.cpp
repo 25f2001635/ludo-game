@@ -2,6 +2,7 @@
 #include "board.hpp"
 #include "player.hpp"
 #include "token.hpp"
+#include "exceptions.hpp"
 using namespace std;
 
 static void check(bool ok, const char* msg) {
@@ -22,6 +23,21 @@ int main() {
     board.markSafe(5).markSafe(6);
     check(board.isSafe(5) && board.isSafe(6), "markSafe cascades");
     cout << board << "\n";
+
+    // markSafe throws on a bad cell (set<int> + exceptions)
+    bool thrown = false;
+    try { board.markSafe(52); }
+    catch (const InvalidInputException& e) { thrown = true; cout << "caught: " << e.what() << "\n"; }
+    check(thrown, "markSafe(52) throws InvalidInputException");
+    thrown = false;
+    try { board.markSafe(-1); }
+    catch (const LudoException&) { thrown = true; }
+    check(thrown, "markSafe(-1) throws (caught as base LudoException)");
+    check(!board.isSafe(52), "bad cell was not added");
+
+    // a set holds no duplicates
+    board.markSafe(8).markSafe(8);
+    check(board.isSafe(8), "marking a cell twice is harmless");
 
     // capture on a normal cell
     Player players[2] = { Player("A", RED), Player("B", YELLOW) };
