@@ -54,9 +54,7 @@ Token& Token::move(int steps, bool extraTurn) {
     return *this;
 }
 
-Token& Token::operator++() {
-    return move(1);
-}
+Token& Token::operator++() { return move(1); }
 
 void Token::sendHome() {
     state = TokenState::HOME;
@@ -65,30 +63,15 @@ void Token::sendHome() {
 }
 
 void Token::finish() {
-    if (state == TokenState::ACTIVE) {
-        state = TokenState::FINISHED;
-    }
+    if (state == TokenState::ACTIVE) state = TokenState::FINISHED;
 }
 
-TokenState Token::getState() const {
-    return state;
-}
-
-int Token::getCell() const {
-    return pos.getCell();
-}
-
-int Token::getSteps() const {
-    return stepsTaken;
-}
-
-int Token::getId() const {
-    return id;
-}
-
-int Token::getColour() const {
-    return colour;
-}
+TokenState Token::getState() const { return state; }
+int Token::getCell() const { return pos.getCell(); }
+int Token::getSteps() const { return stepsTaken; }
+int Token::getId() const { return id; }
+int Token::getColour() const { return colour; }
+bool Token::isInHomeColumn() const { return pos.isInHomeColumn(); }  
 
 int Token::getTotalMoves() {
     return totalMoves;
