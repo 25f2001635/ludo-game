@@ -1,9 +1,8 @@
-#include <iostream>
-#include "Position.hpp" 
+#include "position.hpp"
 
-Position::Position(): cell(-1), homeColumn(false) {}
+Position::Position() : cell(-1), homeColumn(false) {}
 
-Position::Position(int cell, bool homeColumn): cell(cell), homeColumn(homeColumn) {}
+Position::Position(int cell, bool homeColumn) : cell(cell), homeColumn(homeColumn) {}
 
 int Position::getCell() const {
     return cell;
@@ -42,14 +41,40 @@ bool Position::operator==(const Position& other) const {
     return cell == other.cell && homeColumn == other.homeColumn;
 }
 
-std::ostream& operator<<(std::ostream& out,const Position& position) {
-    if (position.homeColumn) {
-        out << "Home column: " << position.cell;
-    } else if (position.cell == -1) {
+void Position::print(std::ostream& out) const {
+    if (homeColumn) {
+        out << "Home column: " << cell;
+    } else if (cell == -1) {
         out << "Position: HOME";
     } else {
-        out << "Cell: " << position.cell;
+        out << "Cell: " << cell;
     }
+}
 
+void Position::save(std::ostream& out) const {
+    out << cell << ' ' << static_cast<int>(homeColumn);
+}
+
+void Position::load(std::istream& in) {
+    int loadedCell;
+    int loadedHomeColumn;
+    if (!(in >> loadedCell >> loadedHomeColumn)) {
+        return;
+    }
+    if (loadedHomeColumn != 0 && loadedHomeColumn != 1) {
+        in.setstate(std::ios::failbit);
+        return;
+    }
+    cell = loadedCell;
+    homeColumn = loadedHomeColumn != 0;
+}
+
+std::ostream& operator<<(std::ostream& out, const Position& position) {
+    position.print(out);
     return out;
+}
+
+std::istream& operator>>(std::istream& in, Position& position) {
+    position.load(in);
+    return in;
 }
